@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runtime/
+build/
+dist/
+
+# Legacy Node / WPS build artifacts
+node_modules/
+wps-addon-build/
+wps-addon-publish/
+.debugTemp/
+
+# OS
+.DS_Store
+Thumbs.db

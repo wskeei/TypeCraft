@@ -1,0 +1,19 @@
+{
+  "name": "wps-document-toolbox",
+  "version": "0.2.0",
+  "private": true,
+  "addonType": "wps",
+  "description": "WPS 文字效率工具箱：Markdown 清洗、排版与原生表格生成。",
+  "scripts": {
+    "debug": "wpsjs debug",
+    "prebuild": "node scripts/prepare-7zip.js",
+    "build": "wpsjs build",
+    "publish": "wpsjs publish",
+    "test": "node tests/formatter.test.js && node tests/settings.test.js"
+  },
+  "devDependencies": {
+    "vite": "^5.3.1",
+    "wps-jsapi-declare": "latest",
+    "wpsjs": "^2.2.3"
+  }
+}

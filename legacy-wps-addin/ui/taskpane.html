@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WPS 效率工具箱</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                "Microsoft YaHei", sans-serif;
+            color: #1f2937;
+            background: #f5f7fb;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .scheme-banner {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; margin-bottom: 12px; padding: 10px 12px;
+            border: 1px solid #bfdbfe; border-radius: 10px;
+            color: #1e3a8a; background: #eff6ff; font-size: 12px;
+        }
+        .scheme-banner strong { color: #1d4ed8; }
+        .logo {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: grid; place-items: center; color: #fff;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            font-weight: 700; font-size: 18px;
+        }
+        h1 { margin: 0; font-size: 18px; }
+        h2 { margin: 0 0 10px; font-size: 14px; }
+        .muted { color: #6b7280; font-size: 12px; }
+        .card {
+            margin-bottom: 12px; padding: 14px; border: 1px solid #e5e7eb;
+            border-radius: 12px; background: #fff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
+        .field { min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        label { display: block; margin-bottom: 4px; color: #4b5563; font-size: 12px; }
+        input, select {
+            width: 100%; height: 31px; padding: 4px 7px;
+            border: 1px solid #d1d5db; border-radius: 6px;
+            background: #fff; color: #111827; font-size: 12px;
+        }
+        input:disabled, select:disabled {
+            color: #9ca3af; background: #f3f4f6; cursor: not-allowed;
+        }
+        input:focus, select:focus {
+            outline: 2px solid rgba(37, 99, 235, .2); border-color: #2563eb;
+        }
+        .check { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+        .check input { width: auto; height: auto; }
+        .check label { margin: 0; }
+        .hint { margin: 8px 0 0; color: #6b7280; font-size: 11px; line-height: 1.5; }
+        .actions { display: grid; gap: 8px; }
+        button {
+            min-height: 32px; padding: 6px 10px; border: 0; border-radius: 7px;
+            cursor: pointer; color: #1f2937; background: #e5e7eb; font-size: 12px;
+        }
+        button:hover { filter: brightness(.97); }
+        button.primary { color: #fff; background: #2563eb; font-weight: 600; }
+        .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .status {
+            min-height: 18px; margin-top: 9px; color: #047857;
+            font-size: 12px; line-height: 1.5;
+        }
+        .status.error { color: #b91c1c; }
+        .applied-scheme {
+            margin-top: 9px; color: #4b5563; font-size: 12px;
+        }
+        .applied-scheme strong { color: #1d4ed8; }
+        .section-note {
+            margin: -2px 0 10px; color: #6b7280; font-size: 11px;
+        }
+        .size-control {
+            display: grid; grid-template-columns: 1.25fr .75fr; gap: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="brand">
+        <div class="logo">W</div>
+        <div>
+            <h1>Markdown 效率工具箱</h1>
+            <div class="muted">清洗内容、套用排版并生成原生表格</div>
+        </div>
+    </div>
+    <div class="scheme-banner">
+        <span>当前使用方案</span>
+        <strong id="current-scheme">初始方案</strong>
+    </div>
+
+    <section class="card">
+        <h2>字体与字号</h2>
+        <div class="grid">
+            <div class="field">
+                <label for="chinese-font">中文字体</label>
+                <input id="chinese-font" list="chinese-font-list" type="text">
+                <datalist id="chinese-font-list">
+                    <option value="宋体"></option>
+                    <option value="微软雅黑"></option>
+                    <option value="黑体"></option>
+                    <option value="仿宋"></option>
+                    <option value="楷体"></option>
+                </datalist>
+            </div>
+            <div class="field">
+                <label for="western-font">西文字体</label>
+                <input id="western-font" list="western-font-list" type="text">
+                <datalist id="western-font-list">
+                    <option value="Times New Roman"></option>
+                    <option value="Arial"></option>
+                    <option value="Calibri"></option>
+                    <option value="等线"></option>
+                </datalist>
+            </div>
+            <div class="field">
+                <label for="heading-font-size">标题字号</label>
+                <div class="size-control">
+                    <select id="heading-font-size-preset" aria-label="标题字号预设">
+                        <option value="">自定义</option>
+                        <option value="9">小五（9 磅）</option>
+                        <option value="10.5">五号（10.5 磅）</option>
+                        <option value="12">小四（12 磅）</option>
+                        <option value="14">四号（14 磅）</option>
+                        <option value="15">小三（15 磅）</option>
+                        <option value="16">三号（16 磅）</option>
+                        <option value="18">小二（18 磅）</option>
+                        <option value="22">二号（22 磅）</option>
+                        <option value="24">小一（24 磅）</option>
+                    </select>
+                    <input id="heading-font-size" type="number" min="1" max="72" step="0.5" placeholder="磅值">
+                </div>
+            </div>
+            <div class="field">
+                <label for="body-font-size">正文字号</label>
+                <div class="size-control">
+                    <select id="body-font-size-preset" aria-label="正文字号预设">
+                        <option value="">自定义</option>
+                        <option value="9">小五（9 磅）</option>
+                        <option value="10.5">五号（10.5 磅）</option>
+                        <option value="12">小四（12 磅）</option>
+                        <option value="14">四号（14 磅）</option>
+                        <option value="15">小三（15 磅）</option>
+                        <option value="16">三号（16 磅）</option>
+                        <option value="18">小二（18 磅）</option>
+                        <option value="22">二号（22 磅）</option>
+                        <option value="24">小一（24 磅）</option>
+                    </select>
+                    <input id="body-font-size" type="number" min="1" max="72" step="0.5" placeholder="磅值">
+                </div>
+            </div>
+            <div class="field">
+                <label for="code-font-size">代码字号</label>
+                <div class="size-control">
+                    <select id="code-font-size-preset" aria-label="代码字号预设">
+                        <option value="">自定义</option>
+                        <option value="9">小五（9 磅）</option>
+                        <option value="10.5">五号（10.5 磅）</option>
+                        <option value="12">小四（12 磅）</option>
+                        <option value="14">四号（14 磅）</option>
+                        <option value="15">小三（15 磅）</option>
+                        <option value="16">三号（16 磅）</option>
+                        <option value="18">小二（18 磅）</option>
+                        <option value="22">二号（22 磅）</option>
+                        <option value="24">小一（24 磅）</option>
+                    </select>
+                    <input id="code-font-size" type="number" min="1" max="72" step="0.5" placeholder="磅值">
+                </div>
+            </div>
+            <div class="field">
+                <label for="table-font-size">表格字号</label>
+                <div class="size-control">
+                    <select id="table-font-size-preset" aria-label="表格字号预设">
+                        <option value="">自定义</option>
+                        <option value="9">小五（9 磅）</option>
+                        <option value="10.5">五号（10.5 磅）</option>
+                        <option value="12">小四（12 磅）</option>
+                        <option value="14">四号（14 磅）</option>
+                        <option value="15">小三（15 磅）</option>
+                        <option value="16">三号（16 磅）</option>
+                        <option value="18">小二（18 磅）</option>
+                        <option value="22">二号（22 磅）</option>
+                        <option value="24">小一（24 磅）</option>
+                    </select>
+                    <input id="table-font-size" type="number" min="1" max="72" step="0.5" placeholder="磅值">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>标题与正文</h2>
+        <p class="section-note">标题会使用 WPS 内置标题样式；正文中的列表、引用和 Markdown 强调标记会被清洗。</p>
+        <div class="grid">
+            <div class="field">
+                <label for="body-indent">正文首行缩进（字符）</label>
+                <input id="body-indent" type="number" min="0" max="20" step="1">
+            </div>
+            <div class="field">
+                <label for="body-line-spacing">正文行距</label>
+                <select id="body-line-spacing">
+                    <option value="exactly">固定值</option>
+                    <option value="1.5">1.5 倍</option>
+                    <option value="single">单倍</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="body-line-spacing-pt">正文固定值（磅，仅固定值模式生效）</label>
+                <input id="body-line-spacing-pt" type="number" min="1" max="100" step="0.5">
+            </div>
+            <div class="field">
+                <label for="code-line-spacing-pt">代码固定值（磅）</label>
+                <input id="code-line-spacing-pt" type="number" min="1" max="100" step="0.5">
+            </div>
+            <div class="field">
+                <label for="heading-line-spacing">标题行距</label>
+                <select id="heading-line-spacing">
+                    <option value="1.5">1.5 倍</option>
+                    <option value="single">单倍</option>
+                    <option value="exactly">固定值</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-first-indent">标题首行缩进（磅）</label>
+                <input id="heading-first-indent" type="number" min="0" max="200" step="0.5">
+            </div>
+            <div class="field">
+                <label for="heading-line-spacing-pt">标题固定值（磅，仅固定值模式生效）</label>
+                <input id="heading-line-spacing-pt" type="number" min="1" max="100" step="0.5">
+            </div>
+            <div class="field">
+                <label for="heading-space-before">标题段前（磅）</label>
+                <input id="heading-space-before" type="number" min="0" max="200" step="0.5">
+            </div>
+            <div class="field">
+                <label for="heading-space-after">标题段后（磅）</label>
+                <input id="heading-space-after" type="number" min="0" max="200" step="0.5">
+            </div>
+            <div class="field">
+                <label for="body-space-before">正文段前（磅）</label>
+                <input id="body-space-before" type="number" min="0" max="200" step="0.5">
+            </div>
+            <div class="field">
+                <label for="body-space-after">正文段后（磅）</label>
+                <input id="body-space-after" type="number" min="0" max="200" step="0.5">
+            </div>
+        </div>
+        <div class="grid" style="margin-top: 10px;">
+            <div class="field">
+                <label for="heading-style-1"># 使用</label>
+                <select id="heading-style-1">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-style-2">## 使用</label>
+                <select id="heading-style-2">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-style-3">### 使用</label>
+                <select id="heading-style-3">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-style-4">#### 使用</label>
+                <select id="heading-style-4">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-style-5">##### 使用</label>
+                <select id="heading-style-5">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="heading-style-6">###### 使用</label>
+                <select id="heading-style-6">
+                    <option value="1">标题 1</option><option value="2">标题 2</option>
+                    <option value="3">标题 3</option><option value="4">标题 4</option>
+                    <option value="5">标题 5</option><option value="6">标题 6</option>
+                </select>
+            </div>
+        </div>
+        <p class="hint">字号单位为磅；表格边距单位为磅；最低列宽单位为厘米。</p>
+    </section>
+
+    <section class="card">
+        <h2>表格</h2>
+        <div class="grid">
+            <div class="field full check">
+                <input id="table-header-bold" type="checkbox">
+                <label for="table-header-bold">表头加粗</label>
+            </div>
+            <div class="field">
+                <label for="table-top-padding">上边距（磅）</label>
+                <input id="table-top-padding" type="number" min="0" max="50" step="0.1">
+            </div>
+            <div class="field">
+                <label for="table-bottom-padding">下边距（磅）</label>
+                <input id="table-bottom-padding" type="number" min="0" max="50" step="0.1">
+            </div>
+            <div class="field">
+                <label for="table-left-padding">左边距（磅）</label>
+                <input id="table-left-padding" type="number" min="0" max="50" step="0.1">
+            </div>
+            <div class="field">
+                <label for="table-right-padding">右边距（磅）</label>
+                <input id="table-right-padding" type="number" min="0" max="50" step="0.1">
+            </div>
+            <div class="field">
+                <label for="table-min-width">最低列宽（厘米）</label>
+                <input id="table-min-width" type="number" min="0.1" max="20" step="0.1">
+            </div>
+            <div class="field">
+                <label for="table-width-exponent">列宽文字量倾向</label>
+                <input id="table-width-exponent" type="number" min="0.1" max="3" step="0.05">
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>保存与方案</h2>
+        <div class="field">
+            <label for="preset-name">方案名称</label>
+            <input id="preset-name" type="text" placeholder="例如：项目报告">
+        </div>
+        <div class="button-row" style="margin-top: 8px;">
+            <button id="save-config-button" type="button">保存当前设置</button>
+            <button id="save-preset-button" type="button">另存为方案</button>
+        </div>
+        <div class="field" style="margin-top: 9px;">
+            <label for="preset-select">已保存方案</label>
+            <select id="preset-select"></select>
+        </div>
+        <div class="button-row" style="margin-top: 8px;">
+            <button id="load-preset-button" type="button">载入方案</button>
+            <button id="delete-preset-button" type="button">删除方案</button>
+        </div>
+        <button id="reset-config-button" type="button" style="width: 100%; margin-top: 8px;">恢复默认设置</button>
+    </section>
+
+    <section class="card">
+        <button id="apply-format-button" class="primary" type="button" style="width: 100%;">
+            应用到当前选区
+        </button>
+        <div class="applied-scheme">
+            当前应用方案：<strong id="applied-scheme">初始方案</strong>
+        </div>
+        <div id="status-message" class="status">设置加载中……</div>
+    </section>
+
+    <script type="text/javascript" src="../js/utils.js"></script>
+    <script type="text/javascript" src="../js/config.js"></script>
+    <script type="text/javascript" src="../js/settings.js"></script>
+    <script type="text/javascript" src="../js/formatter.js"></script>
+    <script type="text/javascript" src="../js/taskpane.js"></script>
+    <script type="text/javascript" src="../.debugTemp/wpsjsrpcsdk.js"></script>
+</body>
+</html>

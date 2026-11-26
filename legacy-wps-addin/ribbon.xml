@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+    <ribbon startFromScratch="false">
+        <tabs>
+            <tab id="wpsDocumentToolboxTab" label="效率工具箱">
+                <group id="markdownToolsGroup" label="Markdown 处理">
+                    <button
+                        id="markdownFormatterButton"
+                        label="Markdown 清洗排版"
+                        size="large"
+                        onAction="OnFormatMarkdown"
+                        getEnabled="OnGetEnabled"
+                        getImage="GetImage" />
+                </group>
+                <group id="toolboxGroup" label="工具箱">
+                    <button
+                        id="openToolboxButton"
+                        label="打开工具箱"
+                        size="large"
+                        onAction="OnOpenToolbox"
+                        getImage="GetImage" />
+                </group>
+            </tab>
+        </tabs>
+    </ribbon>
+</customUI>

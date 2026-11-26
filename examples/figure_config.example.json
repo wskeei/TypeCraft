@@ -1,0 +1,11 @@
+{
+  "line_spacing": 1.5,
+  "caption_line_spacing": 1.5,
+  "caption_font": null,
+  "caption_font_size_pt": null,
+  "max_width_cm": null,
+  "max_height_cm": null,
+  "caption_space_after_pt": 6,
+  "recursive_images": true,
+  "figures": {}
+}

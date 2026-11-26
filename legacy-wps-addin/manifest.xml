@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JsPlugin>
+  <ApiVersion>1.0.0</ApiVersion>
+  <Name>WpsDocumentToolbox</Name>
+  <Description>WPS 文字效率工具箱：Markdown 清洗、排版与文档自动化。</Description>
+</JsPlugin>

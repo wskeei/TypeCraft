@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TypeCraft · 成稿工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a7356'/%3E%3Cpath d='M20 14h17l9 9v27H20zM37 14v10h9M26 32h14M26 39h14' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+  <symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-markdown" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15V9l3 3 3-3v6M17 9v6m0 0-2-2m2 2 2-2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v12H3zM3 10h18"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/><circle cx="8" cy="8" r="1"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8v10H8z" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 17h.01"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+
+<div class="app-shell">
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="TypeCraft 首页">
+      <span class="brand-mark"><svg><use href="#i-document"/></svg></span>
+      <span class="brand-text">
+        <strong>TypeCraft</strong>
+        <small>成稿工作台 · MD / Word / 插图</small>
+      </span>
+    </a>
+
+    <div class="nav-group">
+      <p class="nav-label">工作流程</p>
+      <nav>
+        <button class="nav-item active" id="mdNav" type="button">
+          <span class="nav-icon"><svg><use href="#i-markdown"/></svg></span>
+          <span class="nav-title">Markdown 转 Word</span>
+          <span class="nav-step-tag">01</span>
+        </button>
+        <button class="nav-item" id="figNav" type="button">
+          <span class="nav-icon"><svg><use href="#i-stack"/></svg></span>
+          <span class="nav-title">批量插图</span>
+          <span class="nav-step-tag">02</span>
+        </button>
+        <button class="nav-item" id="recentNav" type="button">
+          <span class="nav-icon"><svg><use href="#i-clock"/></svg></span>
+          <span class="nav-title">最近生成</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pipeline-box">
+      <p class="nav-label">本次任务进度</p>
+      <ol class="steps">
+        <li id="stepMd">
+          <span class="step-dot">1</span>
+          <div><strong>Markdown 排版</strong><small>生成规范 DOCX</small></div>
+        </li>
+        <li id="stepCheck">
+          <span class="step-dot">2</span>
+          <div><strong>核对插图匹配</strong><small>编号、图名与尺寸</small></div>
+        </li>
+        <li id="stepGenerate">
+          <span class="step-dot">3</span>
+          <div><strong>输出成品文档</strong><small>下载 DOCX 与报告</small></div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button id="helpButton" class="guide" type="button">
+        <svg><use href="#i-help"/></svg>使用指南
+      </button>
+      <div class="local-badge">
+        <span class="pulse-dot"></span>
+        <span>本机离线运行</span>
+        <em>v1.1</em>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ==================== VIEW 1: MARKDOWN TO WORD ==================== -->
+    <section id="mdView" class="workspace">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">STEP 01 · MARKDOWN TO DOCX</p>
+          <h1>Markdown 转 Word</h1>
+          <p class="subtitle">导入或粘贴 Markdown，自定义版面边距与排版方案，一键输出可自动生成目录的原生 Word 文档。</p>
+        </div>
+        <div class="header-badges">
+          <span class="pill-badge">不依赖 WPS 插件</span>
+          <span class="pill-badge accent">MD → DOCX</span>
+        </div>
+      </header>
+
+      <div id="mdErrorBox" class="notice error" role="alert" hidden>
+        <svg><use href="#i-alert"/></svg>
+        <div><strong>排版生成未能完成</strong><p id="mdErrorMessage"></p></div>
+      </div>
+
+      <section id="mdSuccessBox" class="success-card" hidden>
+        <span class="success-icon"><svg><use href="#i-check"/></svg></span>
+        <div class="success-body">
+          <p class="eyebrow">STEP 01 COMPLETE</p>
+          <h2>Word 文档已生成</h2>
+          <p id="mdOutputDisplay" class="success-file"></p>
+          <small id="mdStatsDisplay"></small>
+        </div>
+        <div class="download-actions">
+          <button type="button" id="sendToFiguresBtn" class="button primary">
+            继续批量插图 <svg><use href="#i-arrow"/></svg>
+          </button>
+          <a id="mdDownloadDocx" class="button ghost-link">
+            <svg><use href="#i-download"/></svg>仅下载排版文档
+          </a>
+        </div>
+      </section>
+
+      <!-- Two-column Studio Layout -->
+      <div class="studio-grid">
+        <!-- LEFT COLUMN: Source & Live Page Preview -->
+        <div class="studio-left">
+          <section class="surface-card source-card">
+            <div class="card-header">
+              <div class="segmented" role="tablist">
+                <button type="button" id="mdTabFiles" class="seg-btn active" role="tab" aria-selected="true">
+                  导入 .md 文件
+                </button>
+                <button type="button" id="mdTabPaste" class="seg-btn" role="tab" aria-selected="false">
+                  直接粘贴文本
+                </button>
+              </div>
+              <div class="output-name-box">
+                <label for="mdOutputName">输出名</label>
+                <input id="mdOutputName" type="text" placeholder="排版文档.docx" maxlength="140">
+              </div>
+            </div>
+
+            <div id="mdFilesPane">
+              <button type="button" class="drop-zone" id="mdDropZone">
+                <span class="drop-icon"><svg><use href="#i-markdown"/></svg></span>
+                <span class="drop-copy">
+                  <strong id="mdDropTitle">点击选择或拖入 Markdown 文件</strong>
+                  <small id="mdDropHint">支持多章节 .md 文件同时拖入，按顺序合并输出为同一份文档</small>
+                </span>
+                <span class="drop-action-pill">选择文件</span>
+              </button>
+              <input type="file" id="mdFilesInput" accept=".md,.markdown,.txt" multiple hidden>
+
+              <div id="mdFileListWrap" class="file-list-wrap" hidden>
+                <div class="file-list-bar">
+                  <span id="mdFileSummary"></span>
+                  <div class="mini-ops">
+                    <button type="button" id="mdAddMoreBtn" class="link-btn">＋ 追加</button>
+                    <button type="button" id="mdSortNameBtn" class="link-btn">名称排序</button>
+                    <button type="button" id="mdClearFilesBtn" class="link-btn muted">清空</button>
+                  </div>
+                </div>
+                <ul id="mdFileList" class="md-file-list"></ul>
+              </div>
+            </div>
+
+            <div id="mdPastePane" hidden>
+              <textarea id="mdTextarea" class="md-textarea" rows="11" placeholder="# 第一章 项目概述&#10;&#10;在此粘贴 Markdown 正文、表格或代码块…&#10;&#10;【此处插入图 1.1 系统总体架构图】"></textarea>
+              <div class="textarea-foot">
+                <span id="mdTextCounter">0 字 · 0 行</span>
+                <button type="button" id="mdClearTextBtn" class="link-btn muted">清空内容</button>
+              </div>
+            </div>
+
+            <div class="source-footer">
+              <svg><use href="#i-check"/></svg>
+              <span>正文中的 <code>【此处插入图 编号 图名】</code> 会自动保留为规范独立段落，直接衔接第二步插图。</span>
+            </div>
+          </section>
+
+          <!-- Live Paper & Margin Preview -->
+          <section class="surface-card preview-sheet-card">
+            <div class="card-header compact">
+              <div>
+                <h2 class="card-title">实时版面预览</h2>
+                <p class="card-sub" id="livePageMeta">A4 纵向 · 常规页边距 · 可用版心 14.64 × 24.62 cm</p>
+              </div>
+              <span class="scheme-chip" id="mdCurrentScheme">初始方案</span>
+            </div>
+            <div class="paper-stage">
+              <div class="paper-sheet" id="paperSheet">
+                <div class="paper-content" id="paperContent">
+                  <div class="pv-heading" id="pvHeading">1.1 系统总体架构与技术路线</div>
+                  <div class="pv-body" id="pvBody">本系统采用分层解耦设计，满足业务高并发处理与数据安全规范要求，确保交付文档在 WPS 与 Word 中呈现一致的中文排版效果。</div>
+                  <div class="pv-table" id="pvTable">
+                    <div class="pv-tr pv-th"><span>模块</span><span>核心说明</span><span>状态</span></div>
+                    <div class="pv-tr"><span>排版</span><span>自动按文字量分配列宽</span><span>就绪</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Unified Format Inspector -->
+        <aside class="studio-right">
+          <section class="surface-card inspector-card">
+            <!-- Scheme Toolbar -->
+            <div class="inspector-top">
+              <div class="scheme-select-row">
+                <label class="sr-only" for="mdPresetSelect">选择排版方案</label>
+                <select id="mdPresetSelect" aria-label="选择已保存排版方案"></select>
+                <button type="button" id="mdSaveConfigBtn" class="icon-chip" title="保存当前修改">
+                  <svg><use href="#i-save"/></svg><span>保存</span>
+                </button>
+                <button type="button" id="mdOpenSavePresetBtn" class="icon-chip" title="另存为新方案">
+                  <svg><use href="#i-plus"/></svg><span>另存</span>
+                </button>
+                <button type="button" id="mdDeletePresetBtn" class="icon-chip danger" title="删除当前选中的方案" hidden>
+                  <svg><use href="#i-trash"/></svg>
+                </button>
+              </div>
+              <div class="scheme-utils">
+                <button type="button" id="mdImportConfigBtn" class="link-btn">导入 JSON</button>
+                <button type="button" id="mdExportConfigBtn" class="link-btn">导出 JSON</button>
+                <button type="button" id="mdResetConfigBtn" class="link-btn muted">恢复默认</button>
+                <input type="file" id="mdConfigFileInput" accept=".json" hidden>
+              </div>
+            </div>
+
+            <!-- Inspector Tabs -->
+            <div class="inspector-tabs" role="tablist">
+              <button type="button" class="itab active" data-itab="page" role="tab" aria-selected="true">页面边距</button>
+              <button type="button" class="itab" data-itab="font" role="tab" aria-selected="false">字体字号</button>
+              <button type="button" class="itab" data-itab="typo" role="tab" aria-selected="false">标题段落</button>
+              <button type="button" class="itab" data-itab="table" role="tab" aria-selected="false">表格样式</button>
+            </div>
+
+            <!-- Tab 1: Page & Margins -->
+            <div class="itab-pane" id="pane-page">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>纸张大小</span>
+                  <select id="pagePaper">
+                    <option value="A4" selected>A4（21.0 × 29.7 cm）</option>
+                    <option value="A3">A3（29.7 × 42.0 cm）</option>
+                    <option value="Letter">Letter（21.59 × 27.94 cm）</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>纸张方向</span>
+                  <select id="pageOrientation">
+                    <option value="portrait" selected>纵向</option>
+                    <option value="landscape">横向</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field-group-label">页边距预设</div>
+              <div class="margin-presets" id="marginPresetGroup">
+                <button type="button" class="preset-tile active" data-margin="normal">
+                  <strong>常规</strong><small>2.54 / 3.18 cm</small>
+                </button>
+                <button type="button" class="preset-tile" data-margin="moderate">
+                  <strong>适中</strong><small>2.54 / 1.91 cm</small>
+                </button>
+                <button type="button" class="preset-tile" data-margin="narrow">
+                  <strong>窄边距</strong><small>1.27 / 1.27 cm</small>
+                </button>
+                <button type="button" class="preset-tile" data-margin="wide">
+                  <strong>宽边距</strong><small>2.54 / 5.08 cm</small>
+                </button>
+              </div>
+
+              <div class="field-group-label">自定义页边距</div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>上边距</span>
+                  <div class="unit-input"><input id="marginTop" type="number" min="0.5" max="10" step="0.01" value="2.54"><em>cm</em></div>
+                </label>
+                <label class="field">
+                  <span>下边距</span>
+                  <div class="unit-input"><input id="marginBottom" type="number" min="0.5" max="10" step="0.01" value="2.54"><em>cm</em></div>
+                </label>
+                <label class="field">
+                  <span>左边距</span>
+                  <div class="unit-input"><input id="marginLeft" type="number" min="0.5" max="10" step="0.01" value="3.18"><em>cm</em></div>
+                </label>
+                <label class="field">
+                  <span>右边距</span>
+                  <div class="unit-input"><input id="marginRight" type="number" min="0.5" max="10" step="0.01" value="3.18"><em>cm</em></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Tab 2: Fonts & Sizes -->
+            <div class="itab-pane" id="pane-font" hidden>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>中文字体</span>
+                  <input id="chineseFont" list="chineseFontList" type="text" value="宋体">
+                  <datalist id="chineseFontList">
+                    <option value="宋体"></option>
+                    <option value="微软雅黑"></option>
+                    <option value="黑体"></option>
+                    <option value="仿宋"></option>
+                    <option value="仿宋_GB2312"></option>
+                    <option value="楷体"></option>
+                  </datalist>
+                </label>
+                <label class="field">
+                  <span>西文与数字字体</span>
+                  <input id="westernFont" list="westernFontList" type="text" value="Times New Roman">
+                  <datalist id="westernFontList">
+                    <option value="Times New Roman"></option>
+                    <option value="Arial"></option>
+                    <option value="Calibri"></option>
+                    <option value="等线"></option>
+                  </datalist>
+                </label>
+              </div>
+
+              <div class="field-group-label">各元素字号</div>
+              <div class="size-stack">
+                <div class="size-row">
+                  <span>标题字号</span>
+                  <select id="headingFontSizePreset" aria-label="标题字号预设"></select>
+                  <div class="unit-input"><input id="headingFontSize" type="number" min="1" max="72" step="0.5" value="10.5"><em>pt</em></div>
+                </div>
+                <div class="size-row">
+                  <span>正文字号</span>
+                  <select id="bodyFontSizePreset" aria-label="正文字号预设"></select>
+                  <div class="unit-input"><input id="bodyFontSize" type="number" min="1" max="72" step="0.5" value="10.5"><em>pt</em></div>
+                </div>
+                <div class="size-row">
+                  <span>代码字号</span>
+                  <select id="codeFontSizePreset" aria-label="代码字号预设"></select>
+                  <div class="unit-input"><input id="codeFontSize" type="number" min="1" max="72" step="0.5" value="10.5"><em>pt</em></div>
+                </div>
+                <div class="size-row">
+                  <span>表格字号</span>
+                  <select id="tableFontSizePreset" aria-label="表格字号预设"></select>
+                  <div class="unit-input"><input id="tableFontSize" type="number" min="1" max="72" step="0.5" value="10.5"><em>pt</em></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Headings & Paragraphs -->
+            <div class="itab-pane" id="pane-typo" hidden>
+              <div class="field-group-label">正文与代码</div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>正文首行缩进</span>
+                  <div class="unit-input"><input id="bodyIndent" type="number" min="0" max="20" step="0.5" value="2"><em>字符</em></div>
+                </label>
+                <label class="field">
+                  <span>正文行距模式</span>
+                  <select id="bodyLineSpacing">
+                    <option value="exactly" selected>固定值</option>
+                    <option value="1.5">1.5 倍</option>
+                    <option value="single">单倍</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>正文固定行距</span>
+                  <div class="unit-input"><input id="bodyLineSpacingPt" type="number" min="1" max="100" step="0.5" value="22"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>代码固定行距</span>
+                  <div class="unit-input"><input id="codeLineSpacingPt" type="number" min="1" max="100" step="0.5" value="22"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>正文段前</span>
+                  <div class="unit-input"><input id="bodySpaceBefore" type="number" min="0" max="200" step="0.5" value="0"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>正文段后</span>
+                  <div class="unit-input"><input id="bodySpaceAfter" type="number" min="0" max="200" step="0.5" value="0"><em>pt</em></div>
+                </label>
+              </div>
+
+              <div class="field-group-label">标题段落</div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>标题行距模式</span>
+                  <select id="headingLineSpacing">
+                    <option value="1.5" selected>1.5 倍</option>
+                    <option value="single">单倍</option>
+                    <option value="exactly">固定值</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>标题固定行距</span>
+                  <div class="unit-input"><input id="headingLineSpacingPt" type="number" min="1" max="100" step="0.5" value="22"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>标题段前</span>
+                  <div class="unit-input"><input id="headingSpaceBefore" type="number" min="0" max="200" step="0.5" value="0"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>标题段后</span>
+                  <div class="unit-input"><input id="headingSpaceAfter" type="number" min="0" max="200" step="0.5" value="0"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>标题首行缩进</span>
+                  <div class="unit-input"><input id="headingFirstIndent" type="number" min="0" max="200" step="0.5" value="0"><em>pt</em></div>
+                </label>
+                <label class="switch-row">
+                  <span>标题文字加粗</span>
+                  <input type="checkbox" id="headingBold" class="switch" checked>
+                </label>
+              </div>
+
+              <div class="field-group-label">Markdown 标题 → Word 大纲级别</div>
+              <div class="mapping-grid">
+                <label class="map-item"><code>#</code><select id="headingStyle1"></select></label>
+                <label class="map-item"><code>##</code><select id="headingStyle2"></select></label>
+                <label class="map-item"><code>###</code><select id="headingStyle3"></select></label>
+                <label class="map-item"><code>####</code><select id="headingStyle4"></select></label>
+                <label class="map-item"><code>#####</code><select id="headingStyle5"></select></label>
+                <label class="map-item"><code>######</code><select id="headingStyle6"></select></label>
+              </div>
+            </div>
+
+            <!-- Tab 4: Table Styles -->
+            <div class="itab-pane" id="pane-table" hidden>
+              <label class="switch-row boxed">
+                <div>
+                  <strong>表头加粗并跨页重复</strong>
+                  <small>长表格分页时自动在下一页顶部重复表头</small>
+                </div>
+                <input type="checkbox" id="tableHeaderBold" class="switch" checked>
+              </label>
+
+              <div class="field-group-label">智能列宽算法</div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>最低列宽</span>
+                  <div class="unit-input"><input id="tableMinWidth" type="number" min="0.1" max="20" step="0.1" value="1.8"><em>cm</em></div>
+                </label>
+                <label class="field">
+                  <span>文字量倾斜指数</span>
+                  <input id="tableWidthExponent" type="number" min="0.1" max="3" step="0.05" value="0.85">
+                </label>
+              </div>
+
+              <div class="field-group-label">单元格内边距</div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>上边距</span>
+                  <div class="unit-input"><input id="tableTopPadding" type="number" min="0" max="50" step="0.1" value="0.8"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>下边距</span>
+                  <div class="unit-input"><input id="tableBottomPadding" type="number" min="0" max="50" step="0.1" value="0.8"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>左边距</span>
+                  <div class="unit-input"><input id="tableLeftPadding" type="number" min="0" max="50" step="0.1" value="2.2"><em>pt</em></div>
+                </label>
+                <label class="field">
+                  <span>右边距</span>
+                  <div class="unit-input"><input id="tableRightPadding" type="number" min="0" max="50" step="0.1" value="2.2"><em>pt</em></div>
+                </label>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BATCH FIGURE INSERTION ==================== -->
+    <section id="figView" class="workspace" hidden>
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">STEP 02 · BATCH FIGURE INSERTION</p>
+          <h1>批量插图</h1>
+          <p class="subtitle">直接承接第一步生成的 Word，或拖入任意已排版的 .docx，按定位符定点嵌入 PNG 图片和图名，原排版一字不动。</p>
+        </div>
+        <div class="header-badges">
+          <span class="pill-badge">字节级保真</span>
+          <span class="pill-badge accent">DOCX ＋ PNG</span>
+        </div>
+      </header>
+
+      <div class="file-grid">
+        <button class="file-card" id="documentCard" type="button">
+          <span class="card-top">
+            <span class="card-step-label">01 / Word 文档</span>
+            <span id="documentBadge" class="card-state-badge">点击或拖入</span>
+          </span>
+          <span class="card-content">
+            <span class="file-icon"><svg><use href="#i-document"/></svg></span>
+            <span class="file-copy">
+              <strong id="documentName">选择已排版的 .docx 文档</strong>
+              <small id="documentHint">支持拖入本地 .docx，或由第一步“继续批量插图”直接送入</small>
+            </span>
+          </span>
+        </button>
+        <button class="file-card" id="imagesCard" type="button">
+          <span class="card-top">
+            <span class="card-step-label">02 / PNG 图片文件夹</span>
+            <span id="imagesBadge" class="card-state-badge">点击或拖入</span>
+          </span>
+          <span class="card-content">
+            <span class="file-icon"><svg><use href="#i-folder"/></svg></span>
+            <span class="file-copy">
+              <strong id="imagesName">选择图片文件夹</strong>
+              <small id="imagesHint">按编号与图名严格匹配 PNG（支持递归子文件夹）</small>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <input type="file" id="documentInput" accept=".docx" hidden>
+      <input type="file" id="imagesInput" webkitdirectory multiple hidden>
+      <input type="file" id="figConfigInput" accept=".json" hidden>
+
+      <details class="format-card" id="figFormatPanel">
+        <summary>
+          <svg><use href="#i-settings"/></svg>
+          <strong>插图格式设置</strong>
+          <span id="figFormatSummary">嵌入式 · 居中 · 1.5 倍行距 · 等比例缩放</span>
+          <span class="chevron">⌄</span>
+        </summary>
+        <div class="format-fields">
+          <div class="fig-settings-grid">
+            <label class="field">
+              <span>图片行距</span>
+              <select id="lineSpacing">
+                <option value="1">1 倍</option>
+                <option value="1.5" selected>1.5 倍</option>
+                <option value="2">2 倍</option>
+                <option value="3">3 倍</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>图名行距</span>
+              <select id="captionSpacing">
+                <option value="1">1 倍</option>
+                <option value="1.5" selected>1.5 倍</option>
+                <option value="2">2 倍</option>
+                <option value="3">3 倍</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>图名字体</span>
+              <input id="captionFont" placeholder="沿用正文" maxlength="100">
+            </label>
+            <label class="field">
+              <span>图名字号</span>
+              <div class="unit-input"><input id="captionSize" type="number" min="0.1" step="any" placeholder="沿用"><em>pt</em></div>
+            </label>
+            <label class="field">
+              <span>最大宽度</span>
+              <div class="unit-input"><input id="maxWidth" type="number" min="0.1" step="any" placeholder="自动"><em>cm</em></div>
+            </label>
+            <label class="field">
+              <span>最大高度</span>
+              <div class="unit-input"><input id="maxHeight" type="number" min="0.1" step="any" placeholder="自动"><em>cm</em></div>
+            </label>
+            <label class="field">
+              <span>图名段后</span>
+              <div class="unit-input"><input id="captionAfter" type="number" min="0" step="any" value="6"><em>pt</em></div>
+            </label>
+            <label class="switch-row compact-switch">
+              <span>扫描子文件夹</span>
+              <input type="checkbox" id="recursiveImages" class="switch" checked>
+            </label>
+          </div>
+          <div class="format-bottom">
+            <button id="resetFigSettings" class="link-btn muted" type="button">恢复默认</button>
+            <span id="overrideHint"></span>
+            <button id="importFigSettings" class="link-btn" type="button">导入项目配置 JSON</button>
+          </div>
+          <p id="figFormatError" class="field-error" hidden></p>
+        </div>
+      </details>
+
+      <div id="figErrorBox" class="notice error" role="alert" hidden>
+        <svg><use href="#i-alert"/></svg>
+        <div><strong>这一步未能完成</strong><p id="figErrorMessage"></p></div>
+      </div>
+
+      <section id="figSuccessBox" class="success-card" hidden>
+        <span class="success-icon"><svg><use href="#i-check"/></svg></span>
+        <div class="success-body">
+          <p class="eyebrow">READY TO DOWNLOAD</p>
+          <h2>插图文档已就绪</h2>
+          <p id="figOutputName" class="success-file"></p>
+          <small id="figVerificationText"></small>
+        </div>
+        <div class="download-actions">
+          <a id="downloadFigDocx" class="button primary"><svg><use href="#i-download"/></svg>下载成品文档</a>
+          <a id="downloadFigZip" class="button ghost-link">下载文档与报告包 (.zip) ↗</a>
+        </div>
+      </section>
+
+      <section class="results-section">
+        <div class="section-heading">
+          <h2>匹配清单与预览</h2>
+          <div id="counters" class="counters" hidden>
+            <span class="counter-pill"><b id="markerCount">0</b> 处标记</span>
+            <span class="counter-pill"><b id="pngCount">0</b> 张 PNG</span>
+            <span class="counter-pill accent"><b id="matchCount">0</b> 项通过</span>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <span class="empty-icon"><svg><use href="#i-photo"/></svg></span>
+          <h3>先检查匹配，再把每张图放到正确位置</h3>
+          <p>点击右下角“检查匹配”后，图片清单、精确插入尺寸和大图预览会呈现在这里。</p>
+          <div class="marker-example">
+            <span>正文定位符约定</span>
+            <code>【此处插入图 1.1 系统总体架构图】</code>
+          </div>
+        </div>
+
+        <div id="reportIssues" hidden>
+          <div id="checkErrors" class="issue-card" hidden></div>
+          <details id="warningDetails" class="warning-card" hidden>
+            <summary id="warningTitle"></summary>
+            <ul id="warningList"></ul>
+          </details>
+        </div>
+
+        <div id="matchPanel" class="match-panel" hidden>
+          <div class="figure-list" id="figureList" aria-label="图片匹配清单"></div>
+          <div class="preview">
+            <div class="preview-toolbar">
+              <span>高清预览（支持 ↑ / ↓ 切换）</span>
+              <button id="zoomButton" class="link-btn" type="button">查看大图 ↗</button>
+            </div>
+            <div class="preview-image"><img id="previewImage" alt="选中的插图"></div>
+            <div class="preview-caption">
+              <strong id="previewTitle"></strong>
+              <span id="previewSize"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 3: RECENT ==================== -->
+    <section id="recentView" class="workspace" hidden>
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">RECENT DOCUMENTS</p>
+          <h1>最近生成</h1>
+          <p class="subtitle">记录“Markdown 排版”与“批量插图”的输出历史；当前会话内可直接再次下载。</p>
+        </div>
+      </header>
+      <div id="recentList" class="recent-list"></div>
+    </section>
+
+    <!-- ==================== BOTTOM ACTION BAR ==================== -->
+    <footer class="action-bar" id="actionBar">
+      <div class="status">
+        <span id="statusDot" class="status-dot"></span>
+        <div class="status-copy">
+          <p id="statusText" role="status" aria-live="polite">导入 .md 文件或粘贴 Markdown，设置版面与方案后即可生成 Word。</p>
+          <small id="statusDetail">全部文件在本机离线处理 · 快捷键 ⌘/Ctrl + Enter</small>
+        </div>
+      </div>
+      <div class="actions" id="mdActions">
+        <button id="convertMdButton" class="button primary lg" type="button" disabled>
+          生成 Word 文档<svg><use href="#i-arrow"/></svg>
+        </button>
+      </div>
+      <div class="actions" id="figActions" hidden>
+        <button id="checkButton" class="button secondary lg" type="button" disabled>检查匹配</button>
+        <button id="generateButton" class="button primary lg" type="button" disabled>
+          生成插图文档<svg><use href="#i-arrow"/></svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Save Preset Modal -->
+<dialog id="savePresetDialog" class="compact-dialog">
+  <button class="dialog-close" data-close="savePresetDialog" type="button" aria-label="关闭">×</button>
+  <p class="eyebrow">SAVE SCHEME</p>
+  <h2>另存为排版方案</h2>
+  <p class="dialog-desc">将当前的页面边距、字体字号、标题映射和表格参数保存为命名方案，方便不同项目一键切换。</p>
+  <label class="field">
+    <span>方案名称</span>
+    <input id="mdPresetName" type="text" placeholder="例如：标书正文、项目汇报、技术规范" maxlength="40">
+  </label>
+  <div class="dialog-actions">
+    <button type="button" class="button secondary" data-close="savePresetDialog">取消</button>
+    <button type="button" id="confirmSavePresetBtn" class="button primary">保存方案</button>
+  </div>
+</dialog>
+
+<!-- Help Modal -->
+<dialog id="helpDialog">
+  <button class="dialog-close" data-close="helpDialog" type="button" aria-label="关闭">×</button>
+  <p class="eyebrow">QUICK START</p>
+  <h2>两步完成从 Markdown 到成品插图 Word</h2>
+  <div class="help-step">
+    <span>01</span>
+    <div>
+      <h3>第一步：Markdown 转 Word（支持多章节合并）</h3>
+      <p>拖入一个或多个 .md 文件（或直接粘贴文本），在右侧面板调整页边距、字体字号、标题映射和表格参数。正文里的插图定位符会自动保留：</p>
+      <code>【此处插入图 1.1 系统总体架构图】</code>
+    </div>
+  </div>
+  <div class="help-step">
+    <span>02</span>
+    <div>
+      <h3>第二步：按定位符批量插图</h3>
+      <p>点击“继续批量插图”（或直接拖入任意已排版的 .docx），选择 PNG 文件夹即可核对预览并一键嵌入：</p>
+      <code>图1.1_系统总体架构图.png</code>
+    </div>
+  </div>
+  <p class="help-note">所有文档和图片仅在本机处理，不上传网络、不依赖 WPS 插件。成品文档在 WPS / Word 中打开后更新目录即可导出 PDF。</p>
+  <div class="dialog-footer">
+    <span>支持 macOS 与 Windows · ⌘/Ctrl + Enter 执行主操作</span>
+    <button class="button primary" data-close="helpDialog" type="button">知道了</button>
+  </div>
+</dialog>
+
+<!-- Zoom Preview Modal -->
+<dialog id="zoomDialog" class="zoom-dialog">
+  <button class="dialog-close" data-close="zoomDialog" type="button" aria-label="关闭">×</button>
+  <h3 id="zoomTitle"></h3>
+  <img id="zoomImage" alt="插图大图">
+</dialog>
+</body>
+</html>
