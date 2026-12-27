@@ -67,6 +67,39 @@ def run_cli(
 
 
 class TestCliAndPresets(unittest.TestCase):
+    def test_quick_plain_stdin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "typecraft.json").write_text("invalid", encoding="utf-8")
+            body = "测试文字" * 1500
+            args = ["quick", "--plain", "--json"]
+            result = run_cli(args, cwd=root, presets_home=root, stdin_text="# **原文**\n" + body)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            data = json.loads(result.stdout)
+            self.assertEqual(data["stats"]["paragraph_count"], 2)
+            with ZipFile(data["output"]) as doc:
+                xml = doc.read("word/document.xml").decode()
+                self.assertIn("# **原文**", xml)
+                self.assertIn(body, xml)
+            retry = run_cli(args, cwd=root, presets_home=root, stdin_text="不能覆盖")
+            self.assertEqual(retry.returncode, 2)
+            self.assertFalse(json.loads(retry.stdout)["ok"])
+
+    def test_quick_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, flags, headings in [
+                ("a.md", [], 1), ("b.txt", [], 0), ("b.txt", ["--markdown", "--force"], 1)
+            ]:
+                (root / name).write_text("# 标题", encoding="utf-8")
+                result = run_cli(["quick", name, "--json", *flags], cwd=root, presets_home=root)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["stats"]["heading_count"], headings)
+                self.assertTrue((root / name).with_suffix(".docx").is_file())
+            empty = run_cli(["quick", "--plain"], cwd=root, presets_home=root, stdin_text="  ")
+            self.assertEqual(empty.returncode, 2)
+            self.assertFalse((root / "output.docx").exists())
+
     def test_insert_overwrite_and_report_controls(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

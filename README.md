@@ -11,6 +11,24 @@
 
 需要 **Python 3.10+**（无需 `pip install` 任何第三方包）。
 
+### 快速转 Word
+
+粘贴文字或提供单个文件时，一条命令即可生成标准 Word。无需初始化项目、启动网页或准备图片。
+
+```bash
+typecraft quick --plain -o 通知.docx --json <<'TEXT'
+会议通知
+请各部门周五前提交材料。
+TEXT
+
+typecraft quick 报告.md --json
+typecraft quick 记录.txt -o 记录排版.docx
+```
+
+标准输入和 Markdown 文件默认解析 Markdown，纯文字用 `--plain` 保留 #、星号等符号，每个非空行一个正文段落。UTF-8 的 .txt 文件默认按纯文字处理，可用 `--markdown` 切换。默认输出为同目录同名 .docx，标准输入默认生成 output.docx。默认使用 default 方案，忽略项目配置，可用 `--preset` 指定方案。已有文件须显式传入 `--force` 才能覆盖。
+
+已安装旧版 AI 技能的用户请更新仓库后重新运行下方安装脚本。
+
 ### 方式一：安装全局 CLI 与 Agent Skill（推荐给 AI 自动化成稿）
 
 ```bash

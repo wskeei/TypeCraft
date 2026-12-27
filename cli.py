@@ -188,6 +188,28 @@ def _resolve_optional_path(
     return None
 
 
+def cmd_quick(args: argparse.Namespace) -> int:
+    source = None if args.input == "-" else Path(args.input).expanduser()
+    if source is None:
+        if sys.stdin.isatty():
+            raise ToolError("请指定输入文件或通过标准输入传入内容。")
+        text = sys.stdin.read().removeprefix("\ufeff")
+    else:
+        text = source.read_text(encoding="utf-8-sig")
+    plain = args.plain or (not args.markdown and source is not None and source.suffix.lower() == ".txt")
+    output = args.output or (source.with_suffix(".docx") if source else "output.docx")
+    config, origin = resolve_markdown_config(preset=args.preset)
+    stats = build_docx_file(text, output, config, overwrite=args.force, plain=plain)
+    if _is_json_mode(args):
+        _emit_json({
+            "ok": True, "command": "quick", "output": stats["output"],
+            "format": "plain" if plain else "markdown", "config_source": origin, "stats": stats,
+        })
+    else:
+        print(f"已生成 DOCX：{stats['output']}")
+    return 0
+
+
 def cmd_md(args: argparse.Namespace) -> int:
     project, project_dir = _load_project_settings()
     sources, labels = _resolve_markdown_sources(
@@ -814,6 +836,16 @@ def build_parser() -> argparse.ArgumentParser:
     gui_cmd.add_argument("--no-browser", action="store_true", help="仅启动服务并输出地址")
     _add_json_arg(gui_cmd)
 
+    quick = sub.add_parser("quick", help="直接将文字或 Markdown 转成 Word，无需项目或配图")
+    quick.add_argument("input", nargs="?", default="-", help="UTF-8 文件，默认从标准输入读取 Markdown")
+    mode = quick.add_mutually_exclusive_group()
+    mode.add_argument("--plain", action="store_true", help="按纯文本逐行排版（.txt 默认）")
+    mode.add_argument("--markdown", action="store_true", help="强制按 Markdown 解析")
+    quick.add_argument("-o", "--output", help="输出 .docx 路径")
+    quick.add_argument("--preset", default="default", help="排版方案，默认 default")
+    quick.add_argument("--force", action="store_true", help="允许覆盖已有输出文件")
+    _add_json_arg(quick)
+
     # md
     md_cmd = sub.add_parser("md", help="将单个或多个 Markdown 文件（或目录）排版为 DOCX")
     _add_common_input_args(md_cmd)
@@ -943,6 +975,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(url if no_browser else "已打开 TypeCraft 成稿工作台页面。")
             return 0
+        if args.command == "quick":
+            return cmd_quick(args)
         if args.command == "md":
             return cmd_md(args)
         if args.command == "figures":
