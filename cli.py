@@ -189,24 +189,39 @@ def _resolve_optional_path(
 
 
 def cmd_quick(args: argparse.Namespace) -> int:
-    source = None if args.input == "-" else Path(args.input).expanduser()
-    if source is None:
-        if sys.stdin.isatty():
+    from core.quick import convert, save_default, write_unique
+
+    if args.set_default:
+        save_default(args.set_default)
+        if _is_json_mode(args):
+            _emit_json({"ok": True, "preset": args.set_default})
+        else:
+            print(f"已设置默认方案：{args.set_default}")
+        return 0
+    inputs = args.input or ["-"]
+    if len(inputs) > 1 and (args.output or "-" in inputs):
+        raise ToolError("批量转换仅支持文件，请用 --out-dir 指定输出目录。")
+    mode = "plain" if args.plain else "markdown" if args.markdown else "auto"
+    results = []
+    for item in inputs:
+        source = None if item == "-" else Path(item).expanduser()
+        if source is None and sys.stdin.isatty():
             raise ToolError("请指定输入文件或通过标准输入传入内容。")
-        text = sys.stdin.read().removeprefix("\ufeff")
-    else:
-        text = source.read_text(encoding="utf-8-sig")
-    plain = args.plain or (not args.markdown and source is not None and source.suffix.lower() == ".txt")
-    output = args.output or (source.with_suffix(".docx") if source else "output.docx")
-    config, origin = resolve_markdown_config(preset=args.preset)
-    stats = build_docx_file(text, output, config, overwrite=args.force, plain=plain)
+        text = source.read_text(encoding="utf-8-sig") if source else sys.stdin.read()
+        stem, data, fmt, stats = convert(text, source.name if source else "", mode,
+                                         args.preset, source.parent if source else None)
+        folder = Path(args.out_dir) if args.out_dir else source.parent if source else Path.cwd()
+        target = Path(args.output) if args.output else folder / (stem + ".docx")
+        output = write_unique(target, data, args.force and len(inputs) == 1)
+        result = {"output": output}
+        if args.verbose:
+            result.update(format=fmt, stats=stats)
+        results.append(result)
+        if not _is_json_mode(args):
+            print(f"已生成 DOCX：{output}")
     if _is_json_mode(args):
-        _emit_json({
-            "ok": True, "command": "quick", "output": stats["output"],
-            "format": "plain" if plain else "markdown", "config_source": origin, "stats": stats,
-        })
-    else:
-        print(f"已生成 DOCX：{stats['output']}")
+        payload = results[0] if len(results) == 1 else {"files": results}
+        print(json.dumps({"ok": True, **payload}, ensure_ascii=False, separators=(",", ":")))
     return 0
 
 
@@ -837,12 +852,17 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_arg(gui_cmd)
 
     quick = sub.add_parser("quick", help="直接将文字或 Markdown 转成 Word，无需项目或配图")
-    quick.add_argument("input", nargs="?", default="-", help="UTF-8 文件，默认从标准输入读取 Markdown")
+    quick.add_argument("input", nargs="*", help="UTF-8 文件，缺省读取标准输入，自动识别格式")
     mode = quick.add_mutually_exclusive_group()
-    mode.add_argument("--plain", action="store_true", help="按纯文本逐行排版（.txt 默认）")
+    mode.add_argument("--auto", action="store_true", help="自动识别输入格式与中文结构（默认）")
+    mode.add_argument("--plain", action="store_true", help="按纯文本逐行排版")
     mode.add_argument("--markdown", action="store_true", help="强制按 Markdown 解析")
-    quick.add_argument("-o", "--output", help="输出 .docx 路径")
-    quick.add_argument("--preset", default="default", help="排版方案，默认 default")
+    destination = quick.add_mutually_exclusive_group()
+    destination.add_argument("--out-dir", help="批量输出目录")
+    quick.add_argument("--verbose", action="store_true", help="JSON 附带格式和统计")
+    quick.add_argument("--set-default", help="保存默认方案并退出")
+    destination.add_argument("-o", "--output", help="输出 .docx 路径")
+    quick.add_argument("--preset", help="排版方案，初始为 standard")
     quick.add_argument("--force", action="store_true", help="允许覆盖已有输出文件")
     _add_json_arg(quick)
 

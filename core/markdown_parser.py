@@ -137,6 +137,7 @@ def _parse_table(lines: list[str], start_index: int) -> tuple[dict[str, Any], in
         {
             "type": "table",
             "rows": cleaned_rows,
+            "raw_rows": rows,
             "column_count": column_count,
             "column_loads": column_loads,
         },
@@ -187,6 +188,7 @@ def parse_markdown(markdown: str) -> list[dict[str, Any]]:
                     "type": "heading",
                     "level": len(heading_match.group(1)),
                     "text": clean_inline_markdown(heading_match.group(2)),
+                    "inline": heading_match.group(2),
                 }
             )
             i += 1
@@ -195,9 +197,17 @@ def parse_markdown(markdown: str) -> list[dict[str, Any]]:
         body = re.sub(r"^>\s?", "", line)
         body = re.sub(r"^[-*+]\s+", "", body)
         body = re.sub(r"^\[[ xX]\]\s+", "", body)
+        inline = body
         body = clean_inline_markdown(body)
-        if body:
+        if body or inline.startswith("!["):
             block: dict[str, Any] = {"type": "body", "text": body}
+            block["inline"] = inline
+            item = re.match(r"^(\s*)([-*+]|\d{1,9}[.)])\s+(.+)", raw_line.expandtabs(4))
+            if item:
+                block["list"] = (min(8, len(item[1]) // 2), item[2])
+                block["inline"] = re.sub(r"^\[([ xX])\]\s+", lambda m: "☐ " if m[1] == " " else "☑ ", item[3])
+            elif line.startswith(">"):
+                block["quote"] = True
             if is_figure_marker(body):
                 block["is_figure_marker"] = True
             blocks.append(block)

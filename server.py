@@ -17,6 +17,7 @@ import time
 from urllib.parse import quote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from core.quick import default_preset, download
 from core import (
     ToolError,
     VERSION,
@@ -190,6 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                         "ok": True,
                         "presets_dir": str(presets_dir()),
                         "presets": items,
+                        "quick_default": default_preset(),
                     }
                 )
             elif route in ("", "index.html", "style.css", "app.js"):
@@ -389,11 +391,14 @@ class Handler(BaseHTTPRequestHandler):
             if route == "api/figures/check":
                 self.handle_figure_check()
                 return
-            limit = MAX_MARKDOWN_JSON if route == "api/markdown/convert" else 1024 * 1024
+            limit = MAX_MARKDOWN_JSON if route in ("api/markdown/convert", "api/quick") else 1024 * 1024
             values = json.loads(self.read_body(limit))
             if not isinstance(values, dict):
                 raise ToolError("请求格式无效。")
-            if route == "api/markdown/config":
+            if route == "api/quick":
+                filename, data = download(values)
+                self.send_bytes(data, "application/octet-stream", filename=filename)
+            elif route == "api/markdown/config":
                 self.json_response({"ok": True, "config": normalize_markdown_config(values)})
             elif route == "api/presets/save":
                 name = str(values.get("name") or "").strip()

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from io import BytesIO
 from pathlib import Path
-import re
 from typing import Any
 import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -11,28 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from .config import PAPER_SIZES_CM, ToolError, normalize_markdown_config
 from .markdown_parser import parse_markdown_documents
 
-W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-XML_NS = "http://www.w3.org/XML/1998/namespace"
-PR_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
-CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
-
-ET.register_namespace("w", W_NS)
-ET.register_namespace("r", R_NS)
-
-_INVALID_XML_CHARS = re.compile(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]")
-
-
-def _q(ns: str, name: str) -> str:
-    return f"{{{ns}}}{name}"
-
-
-def _w(name: str, **attrs: Any) -> ET.Element:
-    return ET.Element(_q(W_NS, name), {_q(W_NS, k): str(v) for k, v in attrs.items()})
-
-
-def _sanitize_text(text: str) -> str:
-    return _INVALID_XML_CHARS.sub("", str(text or ""))
+from .rich import RichDocument, structure
+from .word_xml import CT_NS, PR_NS, R_NS, W_NS, XML_NS, _q, _w, _sanitize_text
 
 
 def _cm_to_twips(cm: float) -> int:
@@ -278,7 +257,7 @@ def _make_table(block: dict[str, Any], config: dict[str, Any]) -> ET.Element:
             ppr.append(_w("ind", left="0", right="0", firstLine="0", firstLineChars="0"))
             ppr.append(_w("jc", val="center"))
             p.append(ppr)
-            if cell_text:
+            if cell_text or (col_index < len(block["raw_rows"][row_index]) and block["raw_rows"][row_index][col_index]):
                 p.append(_make_text_run(cell_text, fonts, table_cfg["font_size"], bold=is_header))
             tc.append(p)
             tr.append(tc)
@@ -426,6 +405,8 @@ def build_docx_bytes(
     config: dict[str, Any] | None = None,
     *,
     plain: bool = False,
+    smart: bool = False,
+    image_root: Path | None = None,
 ) -> tuple[bytes, dict[str, Any]]:
     """Convert Markdown or plain text into a formatted Transitional DOCX byte stream + stats."""
     active_config = normalize_markdown_config(config)
@@ -442,6 +423,10 @@ def build_docx_bytes(
     if not blocks:
         raise ToolError("没有识别到可排版的 Markdown 内容，请检查输入文本或文件。")
 
+    if smart:
+        structure(blocks)
+    rich = RichDocument(_build_document_rels_xml(), _build_content_types_xml(),
+                        image_root, _usable_width_cm(active_config["page"]))
     document = ET.Element(_q(W_NS, "document"))
     body = _w("body")
     document.append(body)
@@ -479,6 +464,7 @@ def build_docx_bytes(
             paragraph_count += 1
             if block.get("is_figure_marker"):
                 figure_marker_count += 1
+        rich.format(body[-1], block)
         prev_block = block
 
     # Ensure document ends with a paragraph if the last block was a table (WPS/Word best practice)
@@ -493,9 +479,8 @@ def build_docx_bytes(
 
     buffer = BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
-        archive.writestr("[Content_Types].xml", _build_content_types_xml())
+        rich.write(archive)
         archive.writestr("_rels/.rels", _build_root_rels_xml())
-        archive.writestr("word/_rels/document.xml.rels", _build_document_rels_xml())
         archive.writestr("word/styles.xml", _build_styles_xml(active_config))
         archive.writestr("word/settings.xml", _build_settings_xml())
         archive.writestr("word/document.xml", document_xml)

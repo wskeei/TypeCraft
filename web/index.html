@@ -45,6 +45,10 @@
     <div class="nav-group">
       <p class="nav-label">工作流程</p>
       <nav>
+        <button class="nav-item" id="quickNav" type="button">
+          <span class="nav-icon"><svg><use href="#i-document"/></svg></span>
+          <span class="nav-title">快速转 Word</span>
+        </button>
         <button class="nav-item active" id="mdNav" type="button">
           <span class="nav-icon"><svg><use href="#i-markdown"/></svg></span>
           <span class="nav-title">Markdown 转 Word</span>
@@ -93,6 +97,28 @@
   </aside>
 
   <main>
+    <section id="quickView" class="workspace" hidden>
+      <header class="page-header">
+        <div><p class="eyebrow">TypeCraft · Quick</p><h1>快速转 Word</h1>
+        <p class="subtitle">粘贴文字，或拖入 TXT、Markdown 文件。多个文件将分别排版并打包下载。</p></div>
+      </header>
+      <div class="surface-card" id="quickCard">
+        <div class="quick-row">
+          <button class="button secondary" id="quickPaste">从剪贴板生成</button>
+          <button class="button secondary" id="quickPick">选择文件</button>
+          <input type="file" multiple accept=".txt,.md,.markdown" hidden id="quickFiles">
+          <button class="button secondary" id="quickClear">清空</button>
+        </div>
+        <textarea class="md-textarea" id="quickText" aria-label="待转换内容" placeholder="在这里粘贴文字或 Markdown…"></textarea>
+        <p id="quickNames" hidden></p>
+        <div class="quick-row">
+          <label>格式 <select id="quickMode"><option value="auto">自动识别</option><option value="plain">纯文本</option><option value="markdown">Markdown</option></select></label>
+          <label>模板 <select id="quickPreset"><option value="standard">标准中文文档</option></select></label>
+          <button class="button primary" id="quickGo">生成 Word</button>
+        </div>
+        <p class="subtitle" role="status" id="quickStatus">仅在本机处理 · 自动记住上次使用的模板</p>
+      </div>
+    </section>
     <!-- ==================== VIEW 1: MARKDOWN TO WORD ==================== -->
     <section id="mdView" class="workspace">
       <header class="page-header">
