@@ -424,11 +424,21 @@ def _make_spacer_paragraph(config: dict[str, Any]) -> ET.Element:
 def build_docx_bytes(
     markdown_sources: str | list[str],
     config: dict[str, Any] | None = None,
+    *,
+    plain: bool = False,
 ) -> tuple[bytes, dict[str, Any]]:
-    """Convert Markdown text(s) into a formatted Transitional DOCX byte stream + stats."""
+    """Convert Markdown or plain text into a formatted Transitional DOCX byte stream + stats."""
     active_config = normalize_markdown_config(config)
     sources = [markdown_sources] if isinstance(markdown_sources, str) else list(markdown_sources)
-    blocks = parse_markdown_documents(sources)
+    if plain:
+        blocks = [
+            {"type": "paragraph", "text": line}
+            for source in sources for line in source.splitlines() if line.strip()
+        ]
+        if not blocks:
+            raise ToolError("请输入非空文本。")
+    else:
+        blocks = parse_markdown_documents(sources)
     if not blocks:
         raise ToolError("没有识别到可排版的 Markdown 内容，请检查输入文本或文件。")
 
@@ -508,6 +518,8 @@ def build_docx_file(
     output_path: str | Path,
     config: dict[str, Any] | None = None,
     overwrite: bool = False,
+    *,
+    plain: bool = False,
 ) -> dict[str, Any]:
     """Write formatted DOCX to disk and return build statistics."""
     target = Path(output_path).expanduser().resolve()
@@ -516,7 +528,7 @@ def build_docx_file(
     if target.exists() and not overwrite:
         raise ToolError("输出文件已存在，请更换文件名或允许覆盖。")
     target.parent.mkdir(parents=True, exist_ok=True)
-    data, stats = build_docx_bytes(markdown_sources, config)
+    data, stats = build_docx_bytes(markdown_sources, config, plain=plain)
     target.write_bytes(data)
     stats["output"] = str(target)
     return stats

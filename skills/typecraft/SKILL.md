@@ -1,19 +1,37 @@
 ---
 name: typecraft
 description: >-
-  Use when authoring bidding proposals (标书/技术方案) or formal Markdown documents and
-  automatically running the full autopilot pipeline: writing chapters and figure
-  specs, extracting the figure manifest, generating .drawio diagrams, headlessly
-  rendering high-DPI PNGs via `typecraft render`, visually self-checking PNGs,
-  and producing final formatted & illustrated Word (.docx) deliverables via the
-  local `typecraft` CLI.
+  将粘贴的文字、纯文本、TXT 或 Markdown 快速排版成 Word (.docx)，也支持多章节合并、
+  标书写作、Draw.io 配图和批量插图。Use for text or Markdown to Word conversion.
 ---
 
-# TypeCraft 全自动成稿与配图流水线（Autopilot）
+# TypeCraft 成稿工作台
 
-通过本机离线工具 `typecraft` 执行**从写作 → 配图描述 → 专业画图 → 无头批量渲染 PNG → 视觉自检 → Markdown 排版与字节级插图直出成品 Word（`.docx`）**的端到端全自动闭环。默认采用**全自动直出模式**：一口气跑完并交付最终成品 `.docx`，若用户事后对某张图或某段文字提出修改意见，再定向修改 `.drawio`/`.md` 并一键重出成品。
+先按交付目标选择路径。只要把已有文字或单个文件转成 Word，无论字数多少，优先执行一次 quick。
+保留原文，不改写、不补图。用带引号的 here-document 或标准输入传入正文，分隔符须避开原文。
+成功后直接交付 JSON 中 output 指向的文件，到此结束。跳过 init、inspect、manifest、render、pipeline 和后续配图步骤。
+多文件仅合并排版用 typecraft md。只有需要制作或插入配图时才进入下方配图流程。
 
 > 如果当前 Shell 找不到 `typecraft` 命令，使用兜底路径：`python3 <TYPECRAFT_REPO>/cli.py`（执行 `bash install_cli.sh` 同步到本机 Skill 目录时会自动填入实际路径）。
+
+## 快速转 Word
+
+粘贴文字或提供单个文件时，一条命令即可生成标准 Word。无需初始化项目、启动网页或准备图片。
+
+```bash
+typecraft quick --plain -o 通知.docx --json <<'TEXT'
+会议通知
+请各部门周五前提交材料。
+TEXT
+
+typecraft quick 报告.md --json
+typecraft quick 记录.txt -o 记录排版.docx
+```
+
+标准输入和 Markdown 文件默认解析 Markdown，纯文字用 `--plain` 保留 #、星号等符号，每个非空行一个正文段落。UTF-8 的 .txt 文件默认按纯文字处理，可用 `--markdown` 切换。默认输出为同目录同名 .docx，标准输入默认生成 output.docx。默认使用 default 方案，忽略项目配置，可用 `--preset` 指定方案。已有文件须显式传入 `--force` 才能覆盖。
+
+
+## 配图流程（仅限需要配图的任务）
 
 ## 一、核心硬性约定（写稿与出图阶段必须遵守）
 
