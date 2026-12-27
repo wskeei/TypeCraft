@@ -105,6 +105,30 @@ BUILTIN_PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
+# name, description, font, body size, heading size, line height, indent
+for key, description, font, size, heading, height, indent in [
+    ("standard", "标准中文文档", "宋体", 12, 16, 22, 2),
+    ("official", "公文风格", "仿宋", 16, 18, 28, 2),
+    ("report", "工作汇报", "宋体", 12, 18, 24, 2),
+    ("meeting", "会议纪要", "微软雅黑", 11, 15, 20, 0),
+    ("academic", "学术报告", "宋体", 12, 14, 20, 2),
+    ("minimal", "极简文档", "微软雅黑", 10.5, 14, 18, 0),
+]:
+    BUILTIN_PRESETS[key] = {
+        "description": description,
+        "config": normalize_markdown_config({
+            "fonts": {"chinese": font},
+            "document": {
+                "heading_style_map": {str(i): i for i in range(1, 7)},
+                "heading_font_size": heading, "body_font_size": size,
+                "body_first_line_indent_chars": indent,
+                "body_line_spacing": "exactly", "body_line_spacing_pt": height,
+            },
+        }),
+    }
+BUILTIN_PRESETS["bid"] = copy.deepcopy(BUILTIN_PRESETS["bid-h1"])
+
+
 def presets_dir() -> Path:
     """Return user presets directory, honoring TYPECRAFT_PRESETS_DIR / TYPECRAFT_HOME."""
     explicit = os.environ.get("TYPECRAFT_PRESETS_DIR")

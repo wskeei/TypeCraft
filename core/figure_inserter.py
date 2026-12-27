@@ -583,23 +583,11 @@ def spacer_paragraph(style: str | None) -> bytes:
     return ET.tostring(spacer, encoding="utf-8")
 
 
-def figure_paragraphs(
-    figure: Figure,
-    settings: FigureSettings,
-    style: str | None,
-    relation_id: str,
-    drawing_id: int,
-) -> bytes:
-    image = el("w", "p")
-    image.append(paragraph_properties(settings, style, image=True))
-    run = el("w", "r")
-    run.append(run_properties(figure.paragraph, settings))
-    image.append(run)
+def image_drawing(width_cm, height_cm, drawing_id, relation_id, filename, number, title):
     drawing = el("w", "drawing")
-    run.append(drawing)
     inline = el("wp", "inline", attrs={"distT": "0", "distB": "0", "distL": "0", "distR": "0"})
     drawing.append(inline)
-    cx, cy = round(figure.width_cm * 360000), round(figure.height_cm * 360000)
+    cx, cy = round(width_cm * 360000), round(height_cm * 360000)
     inline.extend(
         [
             el("wp", "extent", attrs={"cx": str(cx), "cy": str(cy)}),
@@ -609,8 +597,8 @@ def figure_paragraphs(
                 "docPr",
                 attrs={
                     "id": str(drawing_id),
-                    "name": f"批量插图 {figure.number}",
-                    "descr": f"{figure.number} {figure.title}",
+                    "name": f"批量插图 {number}",
+                    "descr": f"{number} {title}",
                 },
             ),
         ]
@@ -625,7 +613,7 @@ def figure_paragraphs(
     picture = el("pic", "pic")
     graphic_data.append(picture)
     nv = el("pic", "nvPicPr")
-    nv.append(el("pic", "cNvPr", attrs={"id": str(drawing_id), "name": figure.image.name}))
+    nv.append(el("pic", "cNvPr", attrs={"id": str(drawing_id), "name": filename}))
     nv_pic = el("pic", "cNvPicPr")
     nv_pic.append(el("a", "picLocks", attrs={"noChangeAspect": "1", "noChangeArrowheads": "1"}))
     nv.append(nv_pic)
@@ -646,6 +634,23 @@ def figure_paragraphs(
     shape.extend([transform, geometry])
     picture.append(shape)
 
+    return drawing
+
+
+def figure_paragraphs(
+    figure: Figure,
+    settings: FigureSettings,
+    style: str | None,
+    relation_id: str,
+    drawing_id: int,
+) -> bytes:
+    image = el("w", "p")
+    image.append(paragraph_properties(settings, style, image=True))
+    run = el("w", "r")
+    run.append(run_properties(figure.paragraph, settings))
+    image.append(run)
+    run.append(image_drawing(figure.width_cm, figure.height_cm, drawing_id, relation_id,
+                             figure.image.name, figure.number, figure.title))
     caption = el("w", "p")
     caption.append(paragraph_properties(settings, style))
     caption_run = el("w", "r")

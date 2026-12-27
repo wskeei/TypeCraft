@@ -278,10 +278,12 @@ function updateButtons() {
 
 function showView(viewName) {
   state.view = viewName;
+  $("quickView").hidden = viewName !== "quick";
+  $("quickNav").classList.toggle("active", viewName === "quick");
   $("mdView").hidden = viewName !== "md";
   $("figView").hidden = viewName !== "fig";
   $("recentView").hidden = viewName !== "recent";
-  $("actionBar").hidden = viewName === "recent";
+  $("actionBar").hidden = ["recent", "quick"].includes(viewName);
   $("mdActions").hidden = viewName !== "md";
   $("figActions").hidden = viewName !== "fig";
 
@@ -546,6 +548,10 @@ async function syncPresetsFromServer() {
     if (!resp.ok) return;
     const data = await resp.json();
     if (!data.ok || !Array.isArray(data.presets)) return;
+    const preferred = storage.get("quickPreset", data.quick_default);
+    $("quickPreset").replaceChildren(...data.presets.map(item =>
+      new Option(item.name + " · " + (item.description || "自定义"), item.name)));
+    $("quickPreset").value = data.presets.some(p => p.name === preferred) ? preferred : "standard";
     const serverNames = new Set();
     const mergedPresets = {};
     const mergedMeta = {};
@@ -1443,7 +1449,8 @@ function bindEvents() {
   document.addEventListener("keydown", event => {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
-      if (state.view === "md") convertMarkdown();
+      if (state.view === "quick") $("quickGo").click();
+      else if (state.view === "md") convertMarkdown();
       else if (state.view === "fig") checkFigures();
     } else if (state.view === "fig" && !$("matchPanel").hidden && !document.querySelector("dialog[open]")) {
       if (event.key === "ArrowDown") {
@@ -1475,6 +1482,7 @@ function init() {
   state.recent = Array.isArray(savedRecent) ? savedRecent : [];
 
   bindEvents();
+  bindQuick();
   updateSteps();
   updateButtons();
   syncPresetsFromServer();
@@ -1482,3 +1490,69 @@ function init() {
 }
 
 init();
+
+function bindQuick() {
+  const input = $("quickText"), status = $("quickStatus"), go = $("quickGo");
+  let files = [];
+  function selectFiles(list) {
+    if (list.some(file => !/\.(txt|md|markdown)$/i.test(file.name))) {
+      status.textContent = "请选择 TXT 或 Markdown 文件。";
+      return;
+    }
+    files = list;
+    input.hidden = !!files.length;
+    $("quickNames").hidden = !files.length;
+    $("quickNames").textContent = files.map(f => f.name).join("、");
+    go.textContent = files.length > 1 ? "生成并下载 ZIP" : "生成 Word";
+    status.textContent = files.length ? "已选择 " + files.length + " 份文档" : "";
+  }
+  $("quickNav").onclick = () => { showView("quick"); syncPresetsFromServer(); };
+  $("quickPick").onclick = () => $("quickFiles").click();
+  $("quickFiles").onchange = e => {
+    selectFiles([...e.target.files]);
+    e.target.value = "";
+  };
+  $("quickClear").onclick = () => { selectFiles([]); input.value = ""; };
+  $("quickCard").ondragover = e => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); };
+  $("quickCard").ondrop = e => {
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    selectFiles([...e.dataTransfer.files]);
+  };
+  $("quickPaste").onclick = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      selectFiles([]);
+      input.value = text;
+      go.click();
+    } catch {
+      status.textContent = "无法读取剪贴板，请直接粘贴到文本框。";
+    }
+  };
+  go.onclick = async () => {
+    go.disabled = true;
+    status.textContent = "正在排版…";
+    try {
+      const preset = $("quickPreset").value;
+      const mode = $("quickMode").value;
+      const docs = files.length ? await Promise.all(files.map(async f =>
+        ({name: f.name, text: await f.text()}))) : [{text: input.value}];
+      const response = await fetch("api/quick", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({files: docs, preset, mode})
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+      const link = document.createElement("a");
+      link.download = decodeURIComponent(response.headers.get("Content-Disposition").split("''")[1]);
+      link.href = URL.createObjectURL(await response.blob());
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      storage.set("quickPreset", preset);
+      status.textContent = "已生成 " + link.download;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      go.disabled = false;
+    }
+  };
+}

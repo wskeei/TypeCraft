@@ -72,7 +72,7 @@ class TestCliAndPresets(unittest.TestCase):
             root = Path(tmp)
             (root / "typecraft.json").write_text("invalid", encoding="utf-8")
             body = "测试文字" * 1500
-            args = ["quick", "--plain", "--json"]
+            args = ["quick", "--plain", "--json", "--verbose"]
             result = run_cli(args, cwd=root, presets_home=root, stdin_text="# **原文**\n" + body)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             data = json.loads(result.stdout)
@@ -82,20 +82,22 @@ class TestCliAndPresets(unittest.TestCase):
                 self.assertIn("# **原文**", xml)
                 self.assertIn(body, xml)
             retry = run_cli(args, cwd=root, presets_home=root, stdin_text="不能覆盖")
-            self.assertEqual(retry.returncode, 2)
-            self.assertFalse(json.loads(retry.stdout)["ok"])
+            self.assertEqual(retry.returncode, 0)
+            self.assertEqual(Path(json.loads(retry.stdout)["output"]).name, "output (2).docx")
+            with ZipFile(data["output"]) as doc:
+                self.assertIn(body, doc.read("word/document.xml").decode())
 
     def test_quick_formats(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, flags, headings in [
-                ("a.md", [], 1), ("b.txt", [], 0), ("b.txt", ["--markdown", "--force"], 1)
+                ("a.md", [], 1), ("b.txt", ["--plain"], 0), ("b.txt", ["--markdown", "--force"], 1)
             ]:
                 (root / name).write_text("# 标题", encoding="utf-8")
-                result = run_cli(["quick", name, "--json", *flags], cwd=root, presets_home=root)
+                result = run_cli(["quick", name, "--json", "--verbose", *flags], cwd=root, presets_home=root)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)["stats"]["heading_count"], headings)
-                self.assertTrue((root / name).with_suffix(".docx").is_file())
+                self.assertTrue(Path(json.loads(result.stdout)["output"]).is_file())
             empty = run_cli(["quick", "--plain"], cwd=root, presets_home=root, stdin_text="  ")
             self.assertEqual(empty.returncode, 2)
             self.assertFalse((root / "output.docx").exists())

@@ -1,6 +1,6 @@
 """Core engine for Markdown-to-DOCX formatting and byte-preserving figure insertion."""
 
-VERSION = "1.1.0"
+VERSION = "1.4.0"
 
 from .config import (  # noqa: F401
     DEFAULT_MARKDOWN_CONFIG,
